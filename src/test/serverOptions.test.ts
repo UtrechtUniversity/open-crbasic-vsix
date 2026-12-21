@@ -117,7 +117,7 @@ test('uvToolPython follows uv tool directory defaults and overrides', () => {
   assert.equal(uvToolPython({ UV_TOOL_DIR: '/t', XDG_DATA_HOME: '/x' }, 'linux', '/home/u'), '/t/opencrbasic/bin/python');
   assert.equal(
     uvToolPython({ APPDATA: 'C:\\Users\\u\\AppData\\Roaming' }, 'win32', 'C:\\Users\\u'),
-    'C:\\Users\\u\\AppData\\Roaming\\uv\\data\\tools\\opencrbasic\\Scripts\\python.exe',
+    'C:\\Users\\u\\AppData\\Roaming\\uv\\tools\\opencrbasic\\Scripts\\python.exe',
   );
 });
 
@@ -125,6 +125,8 @@ test('resolvePythonPath prefers the setting, then the uv tool install, then pyth
   assert.equal(resolvePythonPath('/venv/bin/python', '/uv/python', () => true), '/venv/bin/python');
   assert.equal(resolvePythonPath(undefined, '/uv/python', () => true), '/uv/python');
   assert.equal(resolvePythonPath(undefined, '/uv/python', () => false), 'python3');
+  assert.equal(resolvePythonPath('', '/uv/python', () => true), '/uv/python');
+  assert.equal(resolvePythonPath('  ', '/uv/python', () => false), 'python3');
 });
 
 test('findUv searches PATH first, then the installer directory', () => {
@@ -159,7 +161,7 @@ test('olderThan compares release numbers and ignores unknown versions', () => {
 test('uvToolOln is the oln of the openloggernet tool environment', () => {
   assert.equal(
     uvToolOln({ APPDATA: 'C:\\Users\\u\\AppData\\Roaming' }, 'win32', 'C:\\Users\\u'),
-    'C:\\Users\\u\\AppData\\Roaming\\uv\\data\\tools\\openloggernet\\Scripts\\oln.exe',
+    'C:\\Users\\u\\AppData\\Roaming\\uv\\tools\\openloggernet\\Scripts\\oln.exe',
   );
   assert.equal(uvToolOln({}, 'linux', '/home/u'), '/home/u/.local/share/uv/tools/openloggernet/bin/oln');
   assert.equal(uvToolOln({ UV_TOOL_DIR: '/t' }, 'darwin', '/home/u'), '/t/openloggernet/bin/oln');

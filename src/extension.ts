@@ -439,10 +439,11 @@ async function applyTrace(): Promise<void> {
   }
 }
 
-// The value a user or workspace set, not the manifest default.
+// The value a user or workspace set, not the manifest default. A blank value counts as not set.
 function configuredPythonPath(config: vscode.WorkspaceConfiguration): string | undefined {
   const value = config.inspect<string>('pythonPath');
-  return value?.workspaceFolderValue ?? value?.workspaceValue ?? value?.globalValue;
+  const set = value?.workspaceFolderValue ?? value?.workspaceValue ?? value?.globalValue;
+  return set?.trim() || undefined;
 }
 
 function readLaunchSettings(config: vscode.WorkspaceConfiguration): LaunchSettings {

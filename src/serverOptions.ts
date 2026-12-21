@@ -39,11 +39,11 @@ export function buildServerLaunch(cfg: LaunchSettings, baseEnv: NodeJS.ProcessEn
 }
 
 // An executable in the environment that `uv tool install <tool>` creates in uv's tool directory:
-// UV_TOOL_DIR, else $XDG_DATA_HOME/uv/tools or ~/.local/share/uv/tools, or %APPDATA%\uv\data\tools
-// on Windows.
+// UV_TOOL_DIR, else $XDG_DATA_HOME/uv/tools or ~/.local/share/uv/tools, or %APPDATA%\uv\tools
+// on Windows (what `uv tool dir` prints there).
 function uvToolExecutable(tool: string, name: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string): string {
   if (platform === 'win32') {
-    const dir = env.UV_TOOL_DIR ?? path.win32.join(env.APPDATA ?? path.win32.join(home, 'AppData', 'Roaming'), 'uv', 'data', 'tools');
+    const dir = env.UV_TOOL_DIR ?? path.win32.join(env.APPDATA ?? path.win32.join(home, 'AppData', 'Roaming'), 'uv', 'tools');
     return path.win32.join(dir, tool, 'Scripts', `${name}.exe`);
   }
   const dir = env.UV_TOOL_DIR ?? path.posix.join(env.XDG_DATA_HOME ?? path.posix.join(home, '.local', 'share'), 'uv', 'tools');
@@ -103,8 +103,9 @@ export function uvInstaller(platform: NodeJS.Platform): { command: string; args:
 }
 
 // A pythonPath the user set wins; otherwise the uv tool install if present, else the manifest default.
+// A blank setting counts as not set, as it does for crbcPath.
 export function resolvePythonPath(configured: string | undefined, uvPython: string, exists: (file: string) => boolean): string {
-  return configured ?? (exists(uvPython) ? uvPython : 'python3');
+  return configured?.trim() || (exists(uvPython) ? uvPython : 'python3');
 }
 
 export function initializationOptions(cfg: ServerSettings): ServerSettings {
